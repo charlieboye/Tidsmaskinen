@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0A14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tidsmaskinen</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<style>
+:root{
+  --bg:#0B0A14;--ink:#F4F2FF;--dim:#A9A4C7;--line:rgba(255,255,255,.14);
+  --pink:#FF2E88;--cyan:#00E5FF;--yellow:#FFD23F;--purple:#B04BFF;--green:#39FF88;--orange:#FF7A1A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;background:radial-gradient(circle at 50% 38%,#1C1530 0%,var(--bg) 70%) fixed;color:var(--ink);
+  font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-x:clip;
+}
+main{min-height:100%;max-width:520px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+header h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.01em}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:22px;height:22px}
+section{display:none;flex:1;flex-direction:column}
+section.on{display:flex}
+.stage{flex:1;display:grid;place-items:center;padding:12px 0}
+.disc{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center}
+.disc svg.rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.disc.spin svg.rings{animation:spin 14s linear infinite}
+.disc.pulse svg.rings{animation:spin 14s linear infinite,pulse 1.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.75;transform:scale(1.025) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.disc svg.rings{animation:none!important}}
+.big{
+  position:relative;width:46%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+  background:#fff;color:#0B0A14;font:800 17px/1.15 Inter,sans-serif;display:grid;place-items:center;text-align:center;
+  box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 40px rgba(255,255,255,.35);
+}
+.big svg{width:42%;height:42%}
+.big:active{transform:scale(.97)}
+.big:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.status{min-height:3em;text-align:center;color:var(--dim);font-size:15px;margin:6px 0 0}
+.status.err{color:#FF8FB8}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{
+  min-height:48px;padding:12px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+  color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 140px
+}
+.btn.primary{background:var(--ink);color:#0B0A14;border-color:transparent}
+.btn.green{background:#1DB954;color:#04170b;border-color:transparent}
+.answer{
+  margin:14px auto 0;width:100%;border-radius:18px;padding:18px;text-align:center;
+  background:linear-gradient(160deg,hsl(var(--h,320),75%,42%),hsl(calc(var(--h,320) + 40),70%,28%));
+}
+.answer .y{font-size:22px}.answer .a{font-size:22px;font-weight:800;line-height:1.2}.answer .t{font-size:20px;font-style:italic;line-height:1.25;margin-top:4px}
+.answer[hidden]{display:none}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:rgba(255,255,255,.04);margin-top:14px}
+.card h2{font-size:22px;line-height:1.2;margin:0 0 8px}
+.card ol{padding-left:22px;margin:8px 0;display:grid;gap:8px}
+.card p{margin:8px 0}
+.muted{color:var(--dim);font-size:14px}
+label.field{display:grid;gap:6px;margin-top:12px;font-weight:600}
+input[type=text]{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#14121f;color:var(--ink)}
+code.copy{display:block;padding:10px 12px;border-radius:10px;background:#14121f;border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+a{color:var(--cyan)}
+#scan{position:fixed;inset:0;background:#000;z-index:10;display:none}
+#scan.on{display:block}
+#scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .frame{position:absolute;left:50%;top:46%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);border:3px solid var(--cyan)}
+#scan .bar{position:absolute;left:0;right:0;bottom:0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;text-align:center}
+#scan .hint{color:#fff;text-shadow:0 1px 4px #000;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tidsmaskinen</h1>
+    <button class="icon-btn" id="gear" aria-label="Indstillinger" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- 1. Opsætning: Spotify Client ID -->
+  <section id="v-setup">
+    <div class="card">
+      <h2>Forbind til Spotify</h2>
+      <p class="muted">Engangsopsætning, ca. 5 minutter. Kræver Spotify Premium.</p>
+      <ol>
+        <li>Gå til <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> og log ind med din Spotify-konto.</li>
+        <li>Tryk <b>Create app</b>. Navn og beskrivelse kan være hvad som helst, fx “Tidsmaskinen”.</li>
+        <li>Ved <b>Redirect URIs</b> indsætter du præcis denne adresse:
+          <code class="copy" id="redirectUri"></code>
+          <div class="row" style="margin-top:8px"><button class="btn" type="button" id="copyRedirect">Kopiér adressen</button></div>
+        </li>
+        <li>Sæt flueben ved <b>Web API</b>, acceptér betingelserne og gem.</li>
+        <li>Åbn appens <b>Settings</b>, kopiér <b>Client ID</b> og sæt det ind herunder.</li>
+      </ol>
+      <label class="field">Client ID
+        <input type="text" id="clientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32 tegn, fx 1a2b3c…">
+      </label>
+      <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="saveClient">Gem og fortsæt</button></div>
+      <p class="status" id="setupStatus"></p>
+      <p class="muted">Skal andre spille med deres egen Spotify-konto, så tilføj deres e-mail under <b>User Management</b> i appen hos Spotify (op til 25 personer).</p>
+    </div>
+  </section>
+
+  <!-- 2. Log ind -->
+  <section id="v-login">
+    <div class="stage"><div class="disc spin" id="discLogin"></div></div>
+    <div class="row"><button class="btn green" type="button" id="loginBtn">Log ind med Spotify</button></div>
+    <p class="status" id="loginStatus"></p>
+  </section>
+
+  <!-- 3. Spil -->
+  <section id="v-play">
+    <div class="stage">
+      <div class="disc" id="disc">
+        <button class="big" id="bigBtn" type="button" aria-label="Scan kort">
+          <span id="bigLabel"></span>
+        </button>
+      </div>
+    </div>
+    <p class="status" id="status">Tryk for at scanne et kort.</p>
+    <div class="row" id="playRow" hidden>
+      <button class="btn" type="button" id="revealBtn">Vis svar</button>
+      <button class="btn primary" type="button" id="nextBtn">Næste kort</button>
+    </div>
+    <div class="answer" id="answer" hidden><div class="y" id="aYear"></div><div class="a" id="aArtist"></div><div class="t" id="aTitle"></div></div>
+    <div class="row" id="openSpotifyRow" hidden style="margin-top:10px">
+      <a class="btn green" id="openSpotify" href="spotify:">Åbn Spotify</a>
+      <button class="btn" type="button" id="retryBtn">Prøv igen</button>
+    </div>
+  </section>
+
+  <!-- 4. Indstillinger -->
+  <section id="v-settings">
+    <div class="card">
+      <h2>Indstillinger</h2>
+      <p class="muted" id="whoami"></p>
+      <label class="field">Client ID
+        <input type="text" id="clientId2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" type="button" id="saveClient2">Gem</button>
+        <button class="btn" type="button" id="logoutBtn">Log ud</button>
+      </div>
+      <p class="muted">Redirect URI til Spotify:</p>
+      <code class="copy" id="redirectUri2"></code>
+      <div class="row" style="margin-top:12px"><button class="btn" type="button" id="closeSettings">Tilbage</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="scan" aria-modal="true" role="dialog" aria-label="Scan QR-kode">
+  <video id="video" playsinline muted></video>
+  <div class="frame"></div>
+  <div class="bar">
+    <div class="hint" id="scanHint">Hold QR-koden inden for rammen</div>
+    <button class="btn" type="button" id="cancelScan" style="background:rgba(0,0,0,.6)">Annullér</button>
+  </div>
+</div>
+
+<script src="jsQR.js"></script>
+<script>
+{
+  const COLORS = ["#FF2E88", "#00E5FF", "#FFD23F", "#B04BFF", "#39FF88", "#FF7A1A"];
+  const KEY = "tidsmaskinen-spotify";
+  const REDIRECT = location.origin + location.pathname;
+  const SCOPES = "user-modify-playback-state user-read-playback-state";
+  const $ = id => document.getElementById(id);
+
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { cfg = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+
+  // ---------- Neon-ringe ----------
+  function rings(seed) {
+    let s = seed >>> 0 || 7;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    let out = "";
+    const off = Math.floor(rnd() * COLORS.length);
+    for (let i = 0, r = 26; r <= 49; i++, r += 3.3) {
+      const c = COLORS[(i + off) % COLORS.length], circ = 2 * Math.PI * r, dash = [];
+      let left = circ;
+      while (left > 0) {
+        const on = Math.min(left, circ * (0.12 + rnd() * 0.38));
+        const gap = Math.min(left - on, circ * (0.04 + rnd() * 0.14));
+        dash.push(on.toFixed(1), gap.toFixed(1)); left -= on + gap;
+      }
+      const a = ` cx="50" cy="50" r="${r.toFixed(1)}" fill="none" stroke="${c}" stroke-linecap="round" stroke-dasharray="${dash.join(" ")}" transform="rotate(${(rnd() * 360).toFixed(0)} 50 50)"`;
+      out += `<circle${a} stroke-width="2.6" opacity=".22"/><circle${a} stroke-width="1.1"/>`;
+    }
+    return `<svg class="rings" viewBox="0 0 100 100" aria-hidden="true">${out}</svg>`;
+  }
+  function setRings(el, seed) {
+    el.querySelector("svg.rings")?.remove();
+    el.insertAdjacentHTML("afterbegin", rings(seed));
+  }
+  const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h; };
+
+  // ---------- Visninger ----------
+  function show(name) {
+    document.querySelectorAll("main > section").forEach(s => s.classList.toggle("on", s.id === "v-" + name));
+  }
+  function route() {
+    if (!cfg.clientId) { show("setup"); return; }
+    if (!cfg.refresh) { setRings($("discLogin"), 99); show("login"); return; }
+    show("play");
+  }
+
+  // ---------- Spotify login (PKCE) ----------
+  const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  async function login() {
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
+    try { sessionStorage.setItem("tm-pkce", JSON.stringify({ verifier, state })); } catch (e) {}
+    cfg.verifier = verifier; cfg.state = state; save(); // også i localStorage, hvis sessionStorage mistes på mobil
+    const q = new URLSearchParams({
+      response_type: "code", client_id: cfg.clientId, scope: SCOPES, redirect_uri: REDIRECT,
+      code_challenge_method: "S256", code_challenge: challenge, state
+    });
+    location.href = "https://accounts.spotify.com/authorize?" + q;
+  }
+  async function tokenRequest(body) {
+    const r = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error_description || j.error || ("HTTP " + r.status));
+    cfg.token = j.access_token;
+    cfg.expires = Date.now() + (j.expires_in - 60) * 1000;
+    if (j.refresh_token) cfg.refresh = j.refresh_token;
+    save();
+  }
+  async function handleRedirect() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has("code") && !p.has("error")) return;
+    history.replaceState(null, "", location.pathname);
+    if (p.get("error")) { $("loginStatus").textContent = "Login blev afbrudt: " + p.get("error"); return; }
+    let pk = {};
+    try { pk = JSON.parse(sessionStorage.getItem("tm-pkce") || "{}"); } catch (e) {}
+    const verifier = pk.verifier || cfg.verifier, state = pk.state || cfg.state;
+    if (!verifier || p.get("state") !== state) { $("loginStatus").textContent = "Login kunne ikke bekræftes. Prøv igen."; return; }
+    try {
+      await tokenRequest({ grant_type: "authorization_code", code: p.get("code"), redirect_uri: REDIRECT, client_id: cfg.clientId, code_verifier: verifier });
+      delete cfg.verifier; delete cfg.state; save();
+    } catch (e) {
+      $("loginStatus").textContent = "Login fejlede: " + e.message + ". Tjek at Redirect URI og Client ID er rigtige.";
+    }
+  }
+  async function token() {
+    if (cfg.token && Date.now() < cfg.expires) return cfg.token;
+    await tokenRequest({ grant_type: "refresh_token", refresh_token: cfg.refresh, client_id: cfg.clientId });
+    return cfg.token;
+  }
+  async function api(path, opts = {}, retry = true) {
+    const r = await fetch("https://api.spotify.com/v1" + path, {
+      ...opts, headers: { Authorization: "Bearer " + await token(), "Content-Type": "application/json", ...(opts.headers || {}) }
+    });
+    if (r.status === 401 && retry) { cfg.expires = 0; return api(path, opts, false); }
+    if (r.status === 204 || r.status === 202) return {};
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error?.message || ("HTTP " + r.status)); e.status = r.status; e.reason = j.error?.reason; throw e; }
+    return j;
+  }
+
+  // ---------- Afspilning ----------
+  let current = null, playing = false;
+  const status = (t, err) => { $("status").textContent = t; $("status").classList.toggle("err", !!err); };
+
+  async function pickDevice() {
+    const { devices = [] } = await api("/me/player/devices");
+    const ok = devices.filter(d => !d.is_restricted);
+    return ok.find(d => d.is_active) || ok.find(d => d.type === "Smartphone") || ok[0] || null;
+  }
+  async function playTrack(id) {
+    current = id; playing = false;
+    $("answer").hidden = true; $("openSpotifyRow").hidden = true;
+    setRings($("disc"), hash(id));
+    status("Starter sangen …");
+    try {
+      const dev = await pickDevice();
+      if (!dev) {
+        status("Spotify er ikke klar. Åbn Spotify-appen, tryk play/pause én gang og kom tilbage.", true);
+        $("openSpotifyRow").hidden = false; renderBig(); return;
+      }
+      await api("/me/player/play?device_id=" + encodeURIComponent(dev.id), { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) });
+      playing = true;
+      status("Spiller på " + dev.name + ". Hvilket år mon?");
+    } catch (e) {
+      if (e.status === 404) { status("Fandt ingen aktiv Spotify-enhed. Åbn Spotify-appen og prøv igen.", true); $("openSpotifyRow").hidden = false; }
+      else if (e.status === 403) status("Spotify afviste afspilning. Kræver Spotify Premium.", true);
+      else status("Kunne ikke afspille: " + e.message, true);
+    }
+    $("playRow").hidden = false;
+    renderBig();
+  }
+  async function togglePause() {
+    try {
+      if (playing) { await api("/me/player/pause", { method: "PUT" }); playing = false; status("Pause."); }
+      else { await api("/me/player/play", { method: "PUT" }); playing = true; status("Spiller videre …"); }
+    } catch (e) { status("Kunne ikke styre Spotify: " + e.message, true); }
+    renderBig();
+  }
+  async function reveal() {
+    if (!current) return;
+    try {
+      const t = await api("/tracks/" + current);
+      const year = (t.album?.release_date || "").slice(0, 4);
+      $("aYear").textContent = year || "?";
+      $("aArtist").textContent = (t.artists || []).map(a => a.name).filter(n => n !== "MGP").join(", ");
+      $("aTitle").textContent = (t.name || "").replace(/\s*-\s*MGP 20\d\d$/, "");
+      $("answer").style.setProperty("--h", String(((parseInt(year, 10) || 0) * 67) % 360));
+      $("answer").hidden = false;
+    } catch (e) { status("Kunne ikke hente svaret: " + e.message, true); }
+  }
+
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  function renderBig() {
+    const d = $("disc"), b = $("bigBtn"), l = $("bigLabel");
+    if (!current) { l.textContent = "Scan kort"; b.setAttribute("aria-label", "Scan kort"); d.className = "disc spin"; return; }
+    l.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+    b.setAttribute("aria-label", playing ? "Pause" : "Afspil");
+    d.className = playing ? "disc pulse" : "disc";
+  }
+
+  // ---------- Scanner ----------
+  let stream = null, rafId = 0, detector = null;
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const TRACK_RE = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/;
+
+  async function startScan() {
+    $("scanHint").textContent = "Hold QR-koden inden for rammen";
+    $("scan").classList.add("on");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    } catch (e) {
+      $("scan").classList.remove("on");
+      status("Kameraet kunne ikke åbnes. Giv siden adgang til kameraet i browserens indstillinger.", true);
+      return;
+    }
+    const v = $("video"); v.srcObject = stream; await v.play().catch(() => {});
+    if ("BarcodeDetector" in window) {
+      try { if ((await BarcodeDetector.getSupportedFormats()).includes("qr_code")) detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; }
+    }
+    loop();
+  }
+  function stopScan() {
+    cancelAnimationFrame(rafId);
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    $("scan").classList.remove("on");
+  }
+  async function loop() {
+    const v = $("video");
+    if (!stream) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      let text = null;
+      try {
+        if (detector) {
+          const codes = await detector.detect(v);
+          text = codes[0]?.rawValue || null;
+        } else {
+          const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+          canvas.width = Math.round(v.videoWidth * scale); canvas.height = Math.round(v.videoHeight * scale);
+          ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          text = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" })?.data || null;
+        }
+      } catch (e) { detector = null; }
+      if (text) {
+        const m = text.match(TRACK_RE);
+        if (m) { stopScan(); navigator.vibrate?.(60); playTrack(m[1]); return; }
+        $("scanHint").textContent = "Det er ikke et sangkort. Prøv et andet.";
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // ---------- Knapper ----------
+  $("redirectUri").textContent = REDIRECT;
+  $("redirectUri2").textContent = REDIRECT;
+  $("clientId").value = cfg.clientId || "";
+  $("copyRedirect").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(REDIRECT); $("setupStatus").textContent = "Kopieret!"; }
+    catch (e) { $("setupStatus").textContent = "Markér adressen og kopiér den manuelt."; }
+  });
+  function saveClient(inputId, statusEl) {
+    const v = $(inputId).value.trim();
+    if (!/^[0-9a-f]{32}$/i.test(v)) { if (statusEl) { statusEl.textContent = "Det ligner ikke et Client ID (32 tegn, tal og bogstaver a–f)."; statusEl.classList.add("err"); } return; }
+    if (v !== cfg.clientId) { cfg = { clientId: v }; } save(); route();
+  }
+  $("saveClient").addEventListener("click", () => saveClient("clientId", $("setupStatus")));
+  $("saveClient2").addEventListener("click", () => saveClient("clientId2", null));
+  $("loginBtn").addEventListener("click", () => { login().catch(e => { $("loginStatus").textContent = "Kunne ikke starte login: " + e.message; }); });
+  $("bigBtn").addEventListener("click", () => { current ? togglePause() : startScan(); });
+  $("nextBtn").addEventListener("click", async () => {
+    if (playing) { try { await api("/me/player/pause", { method: "PUT" }); } catch (e) {} playing = false; }
+    current = null; $("answer").hidden = true; $("playRow").hidden = true; $("openSpotifyRow").hidden = true;
+    setRings($("disc"), Date.now()); renderBig(); startScan();
+  });
+  $("revealBtn").addEventListener("click", reveal);
+  $("retryBtn").addEventListener("click", () => current && playTrack(current));
+  $("cancelScan").addEventListener("click", () => { stopScan(); if (!current) status("Tryk for at scanne et kort."); });
+  $("gear").addEventListener("click", () => {
+    $("clientId2").value = cfg.clientId || "";
+    $("whoami").textContent = cfg.refresh ? "Du er logget ind på Spotify." : "Du er ikke logget ind.";
+    show("settings");
+  });
+  $("closeSettings").addEventListener("click", route);
+  $("logoutBtn").addEventListener("click", () => { cfg = { clientId: cfg.clientId }; save(); route(); });
+
+  setRings($("disc"), 2024); renderBig();
+  handleRedirect().finally(route);
+}
+</script>
+</body>
+</html>
